@@ -1,4 +1,4 @@
-On 24 December 2026 a dollar cost 1,705 pesos on the street in Argentina and 1,655 at the official rate, a gap of 3%. In October 2023 the street price was three times the official one. This dataset has both rates, daily since 2011, collected by [Bluelytics](https://bluelytics.com.ar/).
+On 24 December 2026 a dollar cost 1,705 pesos on the street in Argentina and 1,655 at the official rate, a gap of 3%. On 23 October 2023 the street price was three times the official one. This dataset has both rates, daily since 2011, collected by [Bluelytics](https://bluelytics.com.ar/).
 
 The "blue" dollar is the price of dollars bought and sold informally, outside the banks. When the government limits how many dollars people can buy, the street price climbs above the official one, so the gap shows how scarce dollars are.
 
