@@ -1,0 +1,652 @@
+{
+  "name": "argentina-blue-dollar",
+  "title": "Argentina's Blue Dollar: Street and Official Rate, Daily",
+  "description": "In October 2023 a dollar cost three times as much on the street in Argentina as at the official rate. On 24 December 2026 the gap was 3%. Both rates, every day since 2011.",
+  "keywords": [
+    "dolar blue",
+    "blue dollar rate",
+    "Argentina exchange rate",
+    "dolar blue historico",
+    "Argentine peso to US dollar",
+    "ARS USD",
+    "brecha cambiaria"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0",
+      "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Bluelytics: evolution of the blue and official dollar",
+      "path": "https://bluelytics.com.ar/api"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "daily",
+    "maxLagDays": 14,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "daily": {
+          "key": "date",
+          "dateField": "date",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "daily",
+      "path": "data/daily.csv",
+      "title": "Street and official price of a dollar in Argentina, pesos",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "date"
+        ],
+        "fields": [
+          {
+            "name": "date",
+            "type": "date",
+            "description": "Day. Most weekends and holidays are included and repeat the last price."
+          },
+          {
+            "name": "blue_buy",
+            "type": "number",
+            "description": "Street rate: pesos paid to someone selling a dollar."
+          },
+          {
+            "name": "blue_sell",
+            "type": "number",
+            "description": "Street rate: pesos charged to someone buying a dollar."
+          },
+          {
+            "name": "official_buy",
+            "type": "number",
+            "description": "Official rate at the counter: pesos paid to someone selling a dollar. Empty on 5 April 2013."
+          },
+          {
+            "name": "official_sell",
+            "type": "number",
+            "description": "Official rate at the counter: pesos charged to someone buying a dollar, before any tax. Empty on 5 April 2013."
+          },
+          {
+            "name": "gap_pct",
+            "type": "number",
+            "description": "How far the street price is above the official one, %, by the selling prices. Worked out by us. From 2019: earlier prices are too coarsely rounded."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "gap",
+      "title": "In October 2023 a dollar on the street in Argentina cost three times the official rate. On 24 December 2026 the gap was 3%",
+      "description": "How far the street price of a dollar is above the official price, each day since 2019. The gap opened after currency controls came back in September 2019 and shrank when the government more than doubled the official price in December 2023. Most controls on people were lifted in April 2025. Below zero, the street was cheaper.",
+      "resources": [
+        "daily"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.date) ? datum.date : toDate(datum.date + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "datum.day >= '2019-01-01'"
+          },
+          {
+            "calculate": "toNumber(datum.gap_pct)",
+            "as": "v"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "rule",
+              "color": "#9ca3af",
+              "strokeWidth": 1
+            },
+            "data": {
+              "values": [
+                {
+                  "z": 0
+                }
+              ]
+            },
+            "encoding": {
+              "y": {
+                "field": "z",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Street price above official, %",
+                  "tickCount": 5
+                },
+                "scale": {
+                  "nice": true
+                }
+              }
+            }
+          },
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 5,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Street price above official, %",
+                  "tickCount": 5
+                },
+                "scale": {
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Day",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Gap, %",
+                  "format": ".0f"
+                },
+                {
+                  "field": "blue_sell",
+                  "type": "quantitative",
+                  "title": "Street, pesos"
+                },
+                {
+                  "field": "official_sell",
+                  "type": "quantitative",
+                  "title": "Official, pesos"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2023-10-23'"
+              },
+              {
+                "calculate": "'October 2023: 199%'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "right",
+              "dx": -7,
+              "dy": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 5,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Street price above official, %",
+                  "tickCount": 5
+                },
+                "scale": {
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2024-07-12'"
+              },
+              {
+                "calculate": "'July 2024: 56%'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5,
+              "dy": -6
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 5,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Street price above official, %",
+                  "tickCount": 5
+                },
+                "scale": {
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "format(datum.v,'.0f') + '%'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5,
+              "dy": 0
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 5,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Street price above official, %",
+                  "tickCount": 5
+                },
+                "scale": {
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "pesos",
+      "title": "A dollar cost 4 pesos in Argentina in January 2011 and about 1,700 on 24 December 2026",
+      "description": "Pesos charged for one US dollar on the street and at the official rate, each day since 2011, not adjusted for inflation. On this scale each step up the axis is about three times the one before.",
+      "resources": [
+        "daily"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.date) ? datum.date : toDate(datum.date + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "datum.official_sell != null && datum.official_sell != ''"
+          },
+          {
+            "fold": [
+              "official_sell",
+              "blue_sell"
+            ],
+            "as": [
+              "k",
+              "raw"
+            ]
+          },
+          {
+            "calculate": "toNumber(datum.raw)",
+            "as": "v"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Pesos for one US dollar, log scale",
+                  "values": [
+                    3,
+                    10,
+                    30,
+                    100,
+                    300,
+                    1000,
+                    3000,
+                    10000
+                  ],
+                  "format": ",d"
+                },
+                "scale": {
+                  "type": "log",
+                  "nice": false
+                }
+              },
+              "color": {
+                "field": "k",
+                "type": "nominal",
+                "scale": {
+                  "domain": [
+                    "official_sell",
+                    "blue_sell"
+                  ],
+                  "range": [
+                    "#8b929d",
+                    "#111827"
+                  ]
+                },
+                "legend": null
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Day",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "blue_sell",
+                  "type": "quantitative",
+                  "title": "Street, pesos"
+                },
+                {
+                  "field": "official_sell",
+                  "type": "quantitative",
+                  "title": "Official, pesos"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2021-06-01' && datum.k == 'blue_sell'"
+              },
+              {
+                "calculate": "'Street'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "right",
+              "dx": -10,
+              "dy": -14
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Pesos for one US dollar, log scale",
+                  "values": [
+                    3,
+                    10,
+                    30,
+                    100,
+                    300,
+                    1000,
+                    3000,
+                    10000
+                  ],
+                  "format": ",d"
+                },
+                "scale": {
+                  "type": "log",
+                  "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2021-06-01' && datum.k == 'official_sell'"
+              },
+              {
+                "calculate": "'Official'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 4,
+              "dy": 20
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Pesos for one US dollar, log scale",
+                  "values": [
+                    3,
+                    10,
+                    30,
+                    100,
+                    300,
+                    1000,
+                    3000,
+                    10000
+                  ],
+                  "format": ",d"
+                },
+                "scale": {
+                  "type": "log",
+                  "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last && datum.k == 'blue_sell'"
+              },
+              {
+                "calculate": "format(datum.v,',d')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5,
+              "dy": 0
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Pesos for one US dollar, log scale",
+                  "values": [
+                    3,
+                    10,
+                    30,
+                    100,
+                    300,
+                    1000,
+                    3000,
+                    10000
+                  ],
+                  "format": ",d"
+                },
+                "scale": {
+                  "type": "log",
+                  "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
