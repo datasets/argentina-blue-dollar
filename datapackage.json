@@ -1,7 +1,7 @@
 {
   "name": "argentina-blue-dollar",
   "title": "Argentina's Blue Dollar: Street and Official Rate, Daily",
-  "description": "In October 2023 a dollar cost three times as much on the street in Argentina as at the official rate. On 24 December 2026 the gap was 3%. Both rates, every day since 2011.",
+  "description": "In October 2023 a dollar cost three times as much on the street in Argentina as at the official rate. On 24 December 2026 the gap was 3%. Both rates, daily since 2011.",
   "keywords": [
     "dolar blue",
     "blue dollar rate",
@@ -55,7 +55,7 @@
           {
             "name": "date",
             "type": "date",
-            "description": "Day. Most weekends and holidays are included and repeat the last price."
+            "description": "Day. Every weekday, with some gaps before 2014. Weekends only from 2014 to May 2020, when they mostly repeat Friday's price."
           },
           {
             "name": "blue_buy",

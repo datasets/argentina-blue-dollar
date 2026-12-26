@@ -38,11 +38,11 @@ for d in days:
     b, o = D[d].get('blue'), D[d].get('official')
     rows.append(dict(date=d, blue_buy=n(b[0]), blue_sell=n(b[1]), official_buy=n(o[0]) if o else '', official_sell=n(o[1]) if o else '',
         gap_pct=f'{100 * (b[1] / o[1] - 1):.1f}' if o and d >= GAP_FROM else ''))
-for a, r in zip(rows, rows[1:]):   # days not published yet must follow on from the day before
-    if pub and r['date'] not in pub:
+for a, r in zip(rows, rows[1:]):   # days that are new or changed must follow on from the day before
+    if pub and pub.get(r['date']) != r:
         for k in ('blue', 'official'):
             x, y, z = float(a[k + '_sell']), float(r[k + '_sell']), float(r[k + '_buy'])
-            assert .7 < y / x < 1.4, ('jump', r, a, 'if this is a real devaluation, raise the limit')
+            assert .6 < y / x < 2.2, ('jump', r, a, 'if this is a real devaluation, raise the limit')
             assert z <= y <= 1.35 * z, ('buying and selling price', r)
 assert not set(pub) - set(days) and sum(pub[r['date']] != r for r in rows if r['date'] in pub) <= 3, 'published days gone or rewritten'
 with open(f, 'w', newline='') as h:
